@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the human cell</title>
+<meta name="description" content="Open an illustrated human cell, explore its eight parts, then follow a protein to find where it stops.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Lora;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lora;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/lora-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Lora;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/lora-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Lora;font-style:italic;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-italic.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#1b2733;--navy:#17377c;--paper:#f8f1e2;--line:#8d8674;--hot:#b5451b;
+--nucleus:#a796d6;--ribosome:#143a66;--er:#a9c3ec;--golgi:#e39a78;--mitochondrion:#dba750;--lysosome:#9cc09a;--cytoplasm:#fbf6e9;--membrane:#8fb4e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;display:grid;align-items:center;color:var(--ink);background:var(--paper);font:17px/1.5 Lora,Georgia,serif;overflow-x:clip}
+#book{width:100%;max-width:1480px;height:min(100dvh,920px);min-height:530px;margin:auto;padding:20px clamp(18px,2.6vw,40px) 16px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,3.2vw,56px)}
+.left,.right{display:flex;flex-direction:column;min-height:0}.right{position:relative;overflow-y:auto;padding:2px 3px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;border:1px solid #d5c9ab;border-radius:10px}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#svg.in{touch-action:none;cursor:grab}
+#close rect{fill:var(--paper)}#tint{opacity:.75}#tint2{opacity:.8}.ink #tint,.ink #tint2{opacity:0}#close,#mid,#tags,#shell{pointer-events:none}
+#tags{opacity:0;transition:opacity .35s}#tags.on{opacity:1}.bare #tags{opacity:0}#tags text{font:600 15px Lora,serif;fill:#10233b;stroke:#fbf6ea;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}#tags line{stroke:#10233b;stroke-width:1.5}
+#view{transform-origin:0 0}
+.wash{opacity:.8;transition:opacity .35s}.ink .wash{opacity:0}
+.hit{fill:transparent;cursor:pointer;stroke:transparent;stroke-width:3;transition:stroke .15s}.hit:hover,.hit.hot{stroke:#c8431a}
+#disc{fill:#fdf9ef}#veil{fill:var(--paper);fill-rule:evenodd;opacity:0;pointer-events:none;transition:opacity .4s}
+.in2 #veil{opacity:.78}.in2 .wash.on,.in2.ink .wash.on{opacity:.68}.ribo.in2 .wash[data-p=er]{opacity:.35}.in2 .wash.on[data-p=cytoplasm]{opacity:1;fill:#f9edcb!important}
+#names text{font:600 15px Lora,serif;fill:#10233b;stroke:#fbf6ea;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+#names{transition:opacity .25s}.in2 #names,.bare #names{opacity:0}
+#fig{text-align:center;margin:8px 0;font-size:16px;font-style:italic}
+#bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{--wash:#fffaf0;--ink2:#17377c;position:relative;isolation:isolate;overflow:hidden;font:inherit;color:var(--ink2);cursor:pointer;min-height:48px;border-radius:24px;border:1.5px solid var(--ink2);background:var(--wash);padding:0 18px;line-height:1.2}
+button:not(.quiet)::after{content:"";position:absolute;z-index:-1;inset:45% 0 0;background:repeating-linear-gradient(118deg,var(--ink2) 0 1px,transparent 1px 4px);opacity:.3;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);pointer-events:none}
+button:not(:disabled):hover{filter:brightness(.95) saturate(1.15)}
+#bar button{min-height:44px;min-width:44px;padding:0 14px;font-size:15px;border-width:1px}#bar button[aria-pressed=true]{--wash:#d3e0f5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.left.shut #bar,.left.shut #names{visibility:hidden}.shut #svg{cursor:pointer}.shut .hit{pointer-events:none}
+/* Every screen on the right uses the same three lines: small line, title, text */
+section{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.kick{margin:0 0 6px;font-style:italic;font-size:18px;line-height:1.4;color:var(--navy)}
+h1,h2{font-size:clamp(26px,2.35vw,34px);font-weight:700;line-height:1.16;margin:0;letter-spacing:-.015em;text-wrap:balance;color:#151f27}h1:focus,h2:focus{outline:0}
+.text,#say,#memo p{text-wrap:pretty}.text,#say.plainly{font-size:clamp(18px,1.4vw,21px)}.kick.done{display:flex;align-items:center;gap:8px;color:#235a30;font-weight:600}.kick.done::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:#2f6b3c;color:#fff;font:700 15px/24px Lora,serif;text-align:center}
+#redo{justify-self:start;padding:0 8px}
+.text{margin:12px 0 0;line-height:1.55}
+h3{font:600 16px/1.3 Lora,serif;margin:clamp(10px,2.2vh,20px) 0 6px}
+.list{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.list button{display:flex;align-items:center;gap:9px;min-height:44px;border:1px solid #8a97b3;border-radius:14px;color:inherit;text-align:left;padding:7px 12px;font-size:16px}.list button:hover{--wash:#e6eefa;border-color:var(--navy)}.list button::after,#answers button::after{display:none}
+.list i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);border:1.5px solid #29466f}
+button.big{--wash:#24499a;color:#fff;font-weight:600;padding:0 24px}button.big::after{--ink2:#071d4d;opacity:.55}button.big:disabled{--wash:#7f8fb3;border-color:#7f8fb3;cursor:default}
+.soft{--wash:#d3e0f5}.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.quiet:not(:disabled):hover{text-decoration-thickness:2px}
+#brief{flex:none;margin-top:clamp(16px,4vh,36px);padding-top:clamp(12px,2.6vh,24px);border-top:1px solid #d5c9ab}#brief h3{font-size:clamp(20px,1.6vw,23px);font-weight:700;color:#151f27;margin:0 0 6px}#brief p{margin:0 0 clamp(12px,2vh,18px);font-size:17px;line-height:1.5;text-wrap:pretty}
+#take{min-width:220px;--wash:#f0cd85;--ink2:#4a3208;color:#2f2106;font-weight:600}
+#openit{align-self:start;margin-top:24px;font-size:18px}
+/* Buttons stay put: the space above them always fits the longest screen (--zone, measured below), so they sit mid-page and never move */
+section{flex:0 1 auto;min-height:0}.body{flex:0 1 var(--zone,auto)}#all,#all .body{flex:none}
+.foot{flex:none;padding-top:16px;display:grid;gap:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair button{padding:0 8px}
+.row{display:flex;gap:10px}#leave{margin-left:auto;--ink2:#7d2f2b;--wash:#f8e6dd}
+.small{font-size:12px;font-style:italic;line-height:1.35;color:#544e3f;margin:auto 0 0;padding-top:10px;flex:none}
+#memo{display:flex;gap:12px;align-items:center;margin-top:16px;padding:9px 14px 10px 12px;background:#fdf4d3;border:1px solid #dcc98c;border-radius:8px}#memo svg{flex:none;width:26px;height:33px}#memo p{margin:0;line-height:1.4}#memo b{display:block;font-size:14px;color:#143a66}
+mark{color:inherit;font-weight:600;background:linear-gradient(100deg,transparent 1%,#f6d36a 4% 97%,transparent) 0 78%/100% 52% no-repeat}
+#lead:empty,#say:empty{display:none}#answers{display:grid;gap:8px;margin-top:16px}#answers:empty{display:none}
+#answers button{display:flex;gap:10px;align-items:center;border:1px solid #8a97b3;border-radius:14px;color:inherit;text-align:left;padding:8px 14px;line-height:1.3}
+#answers button:disabled{cursor:default;color:#5b5648}#answers i{flex:none;width:20px;height:20px;border:1.5px solid #29466f;border-radius:50%;font:700 14px/17px Lora,serif;text-align:center}
+#answers button:not(:disabled,.yes,.no):hover{--wash:#e6eefa;border-color:var(--navy)}#answers .no{border-color:#a4431c}#answers .no i{border-color:#a4431c;color:#a4431c}#answers .yes{border:2px solid #2f6b3c;background:#eef4e4;color:var(--ink)}#answers .yes i{border-color:#2f6b3c;background:#2f6b3c;color:#fff}
+#say{border-left:4px solid #a4431c;padding:2px 0 2px 12px;margin:14px 0 0;scroll-margin:90px}#say.good{border-color:#2f6b3c}#say.plainly{border:0;padding:0;line-height:1.55}
+.pro{fill:#7b4bbd;stroke:#fffaf0;stroke-width:1.6}#ves .pro{stroke-width:.8}.trail{fill:#7b4bbd;stroke:#fffaf0;stroke-width:2.5}.stop circle{fill:#fffaf0;stroke:#7b4bbd;stroke-width:3}.stop text{font:700 17px Lora,serif;fill:#4d2a80;text-anchor:middle}.stop .tag{font-size:21px;stroke:#fbf6ea;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+.case .hit{pointer-events:none}.case.nonames #names{opacity:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}#labels[hidden]{display:block!important;visibility:hidden}
+@media(min-width:821px){.phone{display:none}}
+@media(max-width:820px){body{display:block}#book{display:block;height:auto;min-height:0;padding:10px 14px 0}.right{overflow:visible;padding:14px 0 88px;min-height:46dvh}
+#stage{flex:none;height:min(calc(100vw - 28px),56dvh)}#names text{font-size:13px}#bar{gap:6px}#bar button{padding:0 10px}
+.nav,#case .foot{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:10px 14px;background:var(--paper);border-top:1px solid #d5c9ab}#case .row button{padding:0 13px}.body{flex:none}.foot{padding-top:18px}.small{margin-top:0}#redo{order:-1}#all{padding-bottom:14px}#brief{margin-top:32px;padding-top:24px}#take{width:100%}
+.incase .left{position:sticky;top:0;z-index:3;background:var(--paper);margin:-10px -14px 0;padding:10px 14px 0;box-shadow:0 6px 10px -6px #0006}.incase #stage{height:min(calc(100vw - 28px),36dvh)}.incase #bar{display:none}}
+@media(max-width:380px){#case .row{gap:8px}#case .row button{padding:0 10px;font-size:16px;white-space:nowrap}}
+@media(min-width:821px) and (max-height:700px){#book{padding-top:12px;padding-bottom:10px}.text,#say.plainly{font-size:17px;line-height:1.5}#memo{margin-top:10px;padding-top:6px;padding-bottom:6px}button{min-height:44px}.foot{padding-top:10px;gap:8px}#answers{gap:7px;margin-top:12px}#say{margin-top:10px}.small{padding-top:6px}h3{margin:9px 0 5px}.list{gap:6px}#brief{margin-top:14px;padding-top:10px}#brief p{font-size:15px;line-height:1.4;margin-bottom:10px}#brief h3{font-size:19px;margin-bottom:3px}
+#lists{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}#lists>:nth-child(-n+2){grid-column:1/3}#lists>:nth-child(3),#lists>:nth-child(4){grid-column:1}#lists>:nth-child(5),#lists>:nth-child(6){grid-column:2}#lists>:nth-child(3),#lists>:nth-child(5){grid-row:3}#lists>:nth-child(n+3).list{grid-template-columns:1fr}}
+@media(min-width:821px) and (max-height:600px){.list button{min-height:36px;padding:2px 12px}#all .text{margin-top:5px}#lists h3{margin:5px 0 4px}#brief{margin-top:9px;padding-top:7px}#brief p{margin-bottom:7px}.small{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="book"><h1 class="sr">Inside the human cell</h1>
+<div class="left shut" id="left">
+<div id="stage" class="shut">
+<svg id="svg" viewBox="-20 0 1294 1254" role="img" aria-label="Blue ink drawing of a human cell. It opens to show eight parts, which are also in the list."><g id="view">
+<path id="disc"/><g id="washes"></g><image id="art" href="cell-ink.webp" width="1254" height="1254"/><path id="veil"/><g id="hits"></g><g id="clue" aria-hidden="true"></g><g id="names" aria-hidden="true"></g>
+<g id="shell" mask="url(#clearing)"><image href="cell-closed.webp" width="1254" height="1254"/></g>
+<g id="mid" visibility="hidden"><image id="near-er" x="440" y="270" width="520" height="520"/><image id="near-membrane" x="558" y="2" width="200" height="96"/></g>
+<g id="close" visibility="hidden"><rect x="-900" y="-900" width="3100" height="3100"/><g id="near"><path id="tint" fill-rule="evenodd"/><path id="tint2" fill-rule="evenodd"/><image id="nearart" width="1254" height="1254"/></g></g><g id="tags" aria-hidden="true"></g></g>
+<defs><radialGradient id="fog" gradientUnits="userSpaceOnUse" cx="627" cy="627" r="1"><stop offset=".5" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="clearing" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254"><rect width="1254" height="1254" fill="url(#fog)"/></mask><clipPath id="bubble"><circle r="19"/></clipPath><radialGradient id="patch"><stop offset=".8" stop-color="#fbf7ea"/><stop offset="1" stop-color="#fbf7ea" stop-opacity="0"/></radialGradient></defs></svg>
+</div><p id="fig">A human cell</p>
+<div id="bar"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home">Home</button><button id="color" aria-pressed="true">Color</button><button id="labels" aria-pressed="true">Labels</button></div>
+</div>
+<div class="right" id="right">
+<section id="start"><p class="kick">Cell biology</p><h2 tabindex="-1">Inside the human cell</h2><p class="text">Open the cell, explore its parts, then solve a case.</p><button class="big" id="openit">Open the cell</button></section>
+<section id="all" hidden><div class="body"><p class="kick">Explore</p><h2 tabindex="-1">Inside the human cell</h2><p class="text">Click any part to look closer.<span class="phone"> When you’re ready, take the case below.</span></p><div id="lists"></div></div><div id="brief"><h3>Your case: Where does it stop?</h3><p>A protein should be leaving this cell, but very little gets out. Your task: follow the protein, answer four short questions, and find the step to check first.</p><button id="take">Take the case</button></div></section>
+<section id="one" hidden><div class="body"><p class="kick" id="group"></p><h2 id="name" tabindex="-1"></h2><p class="text" id="text"></p>
+<div id="memo"><svg viewBox="0 0 32 40" aria-hidden="true"><path d="M11 28c0-5-6-7-6-14a11 11 0 0 1 22 0c0 7-6 9-6 14z" fill="#f6d36a"/><path d="M11 28c0-5-6-7-6-14a11 11 0 0 1 22 0c0 7-6 9-6 14zM11.500 32.500h9M13 36.500h6M12.500 15l3.500 4 3.500-4M16 19v9" fill="none" stroke="#143a66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Memory trick</b><span id="trick"></span></p></div></div>
+<div class="foot"><div class="pair nav"><button class="soft" id="prev">Previous part</button><button class="big" id="next">Next part</button></div><div class="pair"><button class="quiet" id="back">See the whole cell</button><button id="where" hidden></button></div></div></section>
+<section id="case" hidden><div class="body"><p class="kick" id="kick"></p><h2 id="ask" tabindex="-1"></h2><p class="text" id="lead"></p><div id="answers"></div><p id="say" role="status"></p></div>
+<div class="foot"><div class="row"><button class="big" id="on"></button><button class="soft" id="again"></button><button id="leave">Back to the cell</button></div><button class="quiet" id="redo" hidden>Retake the case</button></div></section>
+<p class="small">This is a teaching model, not to scale. Colors and sizes are chosen to make the parts easy to see.</p>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const G={make:'Make and ship proteins',power:'Power and clean up',hold:'Hold it together'};
+// at = label spot; m = memory trick, [marked words]; t = description
+const P=[
+{id:'nucleus',m:'Nucleus sounds like “[new clues].” Its DNA holds the clues for making proteins.',g:'make',n:'Nucleus',at:[400,560],t:'Holds most of the cell’s DNA, the instructions for making proteins. A double membrane surrounds it, and pores let copies of those instructions out.'},
+{id:'ribosome',m:'Ribo[some]: some assembly required. It assembles proteins.',g:'make',n:'Ribosome',at:[848,356],t:'Builds proteins. Some ribosomes float freely, and others sit on the endoplasmic reticulum. A growing cell can have about 10 million.'},
+{id:'er',m:'Think of ER as “[Exit Ready].” The rough ER preps proteins to leave the cell.',g:'make',n:'Endoplasmic reticulum (ER)',at:[440,742],t:'A folded network of membrane joined to the nucleus. The rough part is dotted with ribosomes. Many proteins that will leave the cell are folded and modified here.'},
+{id:'golgi',m:'Golgi starts with “[go].” It packs up proteins and gets them going.',g:'make',n:'Golgi apparatus',at:[838,884],t:'A stack of flattened sacs called cisternae. It modifies and sorts proteins, then packs them into small carriers called vesicles.'},
+{id:'mitochondrion',m:'The mitochondrion is the [powerhouse] of the cell. ATP is the power.',g:'power',n:'Mitochondrion',at:[845,250],t:'Finishes breaking down glucose and makes most of the cell’s ATP (adenosine triphosphate), the molecule that powers its work. Inner folds called cristae make more room for this.'},
+{id:'lysosome',m:'Ly[so-some]: it breaks worn-out parts down so some can be used again.',g:'power',n:'Lysosome',at:[588,1100],t:'Breaks down large molecules, worn-out cell parts and microbes. Its membrane pumps in protons, which keeps the inside acidic.'},
+{id:'cytoplasm',m:'Cyto sounds like “[site].” It’s the work site that holds the cell’s parts.',g:'hold',n:'Cytoplasm',at:[540,960],t:'Everything between the cell membrane and the nucleus: a gel-like fluid and the parts sitting in it.'},
+{id:'membrane',m:'Membrane: think “[members only].” It’s picky about what gets in and out.',g:'hold',n:'Cell membrane',at:[1000,1165],t:'A double layer of lipids with proteins set into it. It controls what enters and leaves the cell.'}];
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+const stage=$('stage'),view=$('view');let S,U={},cur=null,z=1,cx=627,cy=627;
+$('lists').innerHTML=Object.entries(G).map(([g,n])=>`<h3>${n}</h3><div class="list">${P.filter(p=>p.g===g).map(p=>`<button data-p="${p.id}" style="--c:${p.id==='cytoplasm'?'#f9edcb':`var(--${p.id})`}"><i></i>${p.n}</button>`).join('')}</div>`).join('');
+// Camera. Close-ups sit inside the cell, on top of the part they show, so one move goes all the way in.
+// put = [scale, turn, mirror, x, y in the cell, x, y in the picture]; box = the drawing's edges in the picture
+const FOG=1300,smooth=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
+const R={
+nucleus:{f:'nucleus',put:[[.428,0,1,398,446,613,606]],box:[77,69,1176,1193]},
+er:{f:'er-near',put:[[.2,0,1,700,530,1300,1300]],box:[620,560,2240,2180],flat:1,fade:[.2,.7]},
+ribosome:{f:'er-near',put:[[.2,0,1,700,530,1300,1300]],box:[1000,1140,1640,1780],flat:1,fade:[.15,.5]},
+golgi:{f:'golgi',put:[[.36,0,1,835,860,635.3,633]],box:[19,176,1227,1084]},
+mitochondrion:{f:'mitochondrion',put:[[.1963,-.6,1,844.9,245.5,618.4,646.6],[.2067,-4.1,-1,994.1,558.3,618.4,646.6],[.2101,.8,1,333.5,959.4,618.4,646.6]],box:[25,197,1218,1073]},
+lysosome:{f:'lysosome',put:[[.1192,0,1,588.5,1090,613,620],[.0932,130,1,648,142,613,620],[.099,235,1,162,807.5,613,620]],box:[10,10,1216,1230]},
+membrane:{f:'membrane-near',put:[[1/13,0,1,658,49.15,1300,613]],box:[972,285,1628,941],flat:1,fade:[.42,.72]}};
+// Names inside the close-ups: [text, where the text goes, what it points to]
+const TAGS={nucleus:[['Pore',930,470,1092,566],['DNA',430,860,408,760]],er:[['Ribosome',1890,560,1668,700],['ER',1610,1830,1330,1500]],ribosome:[['Ribosome',1150,1362,1199,1422],['ER',1240,1530]],lysosome:[['Membrane',175,95,243,248],['Worn-out part',1030,95,860,285],['Broken-down pieces',965,1195,748,1012]],golgi:[['Cisternae',600,250,600,400],['Vesicles',800,1120,945,1062]],mitochondrion:[['Cristae',960,300,850,520]],membrane:[['Lipids',1300,415,1300,503],['Protein',1128,850,1128,735]]};
+let L=null,shown=0,go2=0;
+const spot=(m,x,y)=>{const[s,t,f,X,Y,a,b]=m,q=t*Math.PI/180,u=(x-a)*s*f,v=(y-b)*s;return[X+u*Math.cos(q)-v*Math.sin(q),Y+u*Math.sin(q)+v*Math.cos(q)]};
+const layer=(id,i=0)=>{L=null;$('tags').innerHTML='';const r=R[id];if(!r||!(r.flat||U[r.f]))return;const m=r.put[i],[a,b,c,d]=r.box,k=.94*1254/(Math.max(c-a,d-b)*m[0]),[x,y]=spot(m,(a+c)/2,(b+d)/2);
+ L={id,x,y,z:k,flat:r.flat,fade:r.fade||[.5,.85]};L.see=Math.exp(Math.log(k)*L.fade[0])*.98;
+ $('near').setAttribute('transform',`translate(${m[3]} ${m[4]}) rotate(${m[1]}) scale(${m[0]*m[2]} ${m[0]}) translate(${-m[5]} ${-m[6]})`);
+ for(const n of $('mid').children)n.style.display=n.id==='near-'+r.f.split('-')[0]?'':'none';if(!r.flat){$('nearart').setAttribute('href',r.f+'.webp');$('tint').setAttribute('d',U[r.f].body);$('tint').style.fill=`var(--${r.f})`;$('tint2').setAttribute('d',U[r.f].extra||'');$('tint2').style.fill=X[r.f]||'none'}
+ const w=$('svg').getBoundingClientRect(),g=Math.max(1294/w.width,1254/w.height)/k;for(const[t,tx,ty,px,py]of TAGS[id]||[]){const p=spot(m,tx,ty),n=el('g',{transform:`translate(${p}) scale(${g})`},$('tags'));if(px){const q=spot(m,px,py);el('line',{x1:0,y1:0,x2:(q[0]-p[0])/g,y2:(q[1]-p[1])/g},n);el('circle',{cx:(q[0]-p[0])/g,cy:(q[1]-p[1])/g,r:2.5,fill:'#10233b'},n)}el('text',{y:5},n).textContent=t}};
+const show2=(g,o)=>{g.setAttribute('visibility',o>.004?'visible':'hidden');g.setAttribute('opacity',o.toFixed(3))};
+const place=()=>{const c=L&&L.z>1&&z>L.see*1.02,m=627*(1-1/z)+60,X0=c?L.x:627,Y0=c?L.y:627,mx=c?627/L.z:m,k=(v,a,b)=>Math.max(a,Math.min(b,v));
+ if(!moving){cx=k(cx,X0-mx,X0+mx);cy=k(cy,Y0-mx,Y0+mx)}
+ view.style.transform=`translate(${627-cx*z}px,${627-cy*z}px) scale(${z})`;$('svg').classList.toggle('in',z>1.01);
+ const p=L?Math.log(z)/Math.log(L.z):0;shown=L?smooth(...L.fade,p):0;const flat=L&&L.flat;show2($('close'),flat?0:shown);show2($('mid'),flat?shown:0);$('tags').classList.toggle('on',shown>.98);
+ if(cur&&R[cur]){const n=P.find(q=>q.id===cur),i=shown>.5;$('fig').textContent=n.n+(i?', close up':'');$('where').textContent=i?'Show it in the cell':'Show the close-up'}};
+let moving=false;
+// One smooth move: the zoom changes at a steady rate, and the point we head for slides in with it
+const fly=(x,y,k,ms,done)=>{const me=++go2,a=cx,b=cy,k0=z,t0=performance.now(),end=()=>{moving=false;cx=x;cy=y;z=k;place();done&&done()};if(still.matches||Math.abs(Math.log(k/k0))+Math.hypot(x-a,y-b)/200<.01)return end();
+ ms=ms||900+420*Math.abs(Math.log(k/k0));moving=true;const f=t=>{if(me!==go2)return;const q=Math.min(1,Math.max(0,t-t0)/ms);if(q>=1)return end();const e=q*q*q*(q*(6*q-15)+10);z=k0*Math.pow(k/k0,e);
+ const w=Math.abs(Math.log(k/k0))>.05?(k/z-1)/(k/k0-1):1-e;cx=x+(a-x)*w;cy=y+(b-y)*w;place();requestAnimationFrame(f)};requestAnimationFrame(f)};
+const halt=()=>{go2++;moving=false};
+// Opening, in milliseconds: the surface clears from the middle out
+const T={open:2200};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;
+const clear=k=>$('fog').setAttribute('r',Math.max(.01,k*FOG).toFixed(1));
+let run=0,go3=0;
+// Home: back out to the whole cell, then the surface closes over it again
+const shut=()=>{const me=++run;go3++;cur=null;$('book').classList.remove('incase');stage.classList.remove('in2','case','nonames','ribo');stage.classList.add('shut');$('left').classList.add('shut');$('clue').innerHTML='';$('on').disabled=$('openit').disabled=false;$('labels').hidden=false;$('fig').textContent='A human cell';
+ $('all').hidden=$('one').hidden=$('case').hidden=true;$('start').hidden=false;$('right').scrollTop=0;if(innerWidth<=820)scrollTo({top:0});$('start').querySelector('h2').focus({preventScroll:true});
+ fly(627,627,1,z>1.3?800:1,()=>{L=null;place();if(me!==run)return;$('shell').style.display='';if(still.matches)return clear(0);const t0=performance.now(),f=t=>{if(me!==run)return;const q=Math.min(1,Math.max(0,t-t0)/800);clear(1-ease(q));if(q<1)requestAnimationFrame(f)};clear(1);requestAnimationFrame(f)})};
+// Draw the big ER picture once, too faint to see, so the first zoom doesn't wait for it
+const warm=()=>{for(const n of $('mid').children)n.style.display='';let n=0;const f=()=>{if(L)return;show2($('mid'),n<8?.005:0);if(n++<8)requestAnimationFrame(f)};f()};
+const opened=()=>{warm();run++;$('shell').style.display='none';stage.classList.remove('shut');$('left').classList.remove('shut');$('start').hidden=true;$('all').hidden=false;$('all').querySelector('h2').focus({preventScroll:true})};
+const play=()=>{if(!S)return;if(still.matches)return opened();halt();L=null;z=1;cx=cy=627;place();$('shell').style.display='';clear(0);const me=++run,t0=performance.now();$('openit').disabled=true;const f=t=>{if(me!==run)return $('openit').disabled=false;const e=Math.max(0,t-t0);
+ const q=Math.min(1,e/T.open);clear(q<.5?2*q*q:1-2*(1-q)*(1-q));if(q<1)requestAnimationFrame(f);else{$('openit').disabled=false;opened()}};requestAnimationFrame(f)};
+const names=()=>{const r=$('svg').getBoundingClientRect(),k=Math.max(1294/r.width,1254/r.height);$('names').innerHTML='';for(const p of P){const t=el('text',{transform:`translate(${p.at}) scale(${k})`},$('names'));t.textContent=p.id==='er'&&r.width<500?'ER':p.n}};
+// Second color in a close-up: nucleolus, free vesicles, fragments, proteins
+const X={nucleus:'#7f6bc0',golgi:'#c9bbec',lysosome:'#c98f5a',membrane:'#e39a78'};
+const light=id=>{document.querySelectorAll('.wash').forEach(w=>w.classList.toggle('on',w.dataset.p===id));$('veil').setAttribute('d','M-900-900H2200V2200H-900Z'+S[id==='ribosome'?'er':id].join(''));stage.classList.toggle('ribo',id==='ribosome')};
+const open=(id,x,y)=>{$('labels').hidden=false;if(innerWidth<=820)scrollTo({top:0,behavior:still.matches?'auto':'smooth'});const p=P.find(p=>p.id===id),go=()=>{light(id);stage.classList.add('in2');
+  let i=0;if(R[id]&&x)R[id].put.forEach((m,j,a)=>{if(Math.hypot(m[3]-x,m[4]-y)<Math.hypot(a[i][3]-x,a[i][4]-y))i=j});layer(id,i);L?fly(L.x,L.y,L.z):fly(...(R[id]?p.at:[627,627]),R[id]?1.6:1)};
+ const away=cur&&cur!==id&&z>1.3;cur=id;$('all').hidden=true;$('one').hidden=false;$('right').scrollTop=0;$('fig').textContent=p.n;$('where').hidden=!(R[id]&&(R[id].flat||U[R[id].f]));$('where').textContent='Show the close-up';$('group').textContent=G[p.g];$('name').textContent=p.n;$('text').textContent=p.t;$('trick').innerHTML=p.m.replace('[','<mark>').replace(']','</mark>');$('name').focus({preventScroll:true});
+ away?fly(627,627,1,800,go):go()};
+const close=()=>{const was=cur;cur=null;$('labels').hidden=false;stage.classList.remove('in2');fly(627,627,1);$('fig').textContent='A human cell';$('all').hidden=false;$('one').hidden=true;document.querySelector(`[data-p="${was}"]`)?.focus({preventScroll:true})};
+const step=d=>open(P[(P.findIndex(p=>p.id===cur)+d+8)%8].id);
+const zoom=f=>{const k=Math.max(1,Math.min(L?L.z*2.5:4,z*f));k===1?fly(627,627,1,350):fly(cx,cy,k,350)};
+const pt=e=>{const m=view.getScreenCTM().inverse();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m)};
+$('lists').onclick=e=>{const b=e.target.closest('button');if(b&&S)open(b.dataset.p)};
+$('back').onclick=close;$('where').onclick=()=>L&&(innerWidth<=820&&scrollTo({top:0,behavior:still.matches?'auto':'smooth'}),fly(L.x,L.y,shown>.5?L.see:L.z));$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('plus').onclick=()=>zoom(1.4);$('minus').onclick=()=>zoom(1/1.4);
+const tog=(b,c)=>$(b).onclick=()=>{const on=$(b).getAttribute('aria-pressed')!=='true';$(b).setAttribute('aria-pressed',on);stage.classList.toggle(c,!on);if(b==='color')tone()};
+const tone=()=>{for(const k of['er','membrane'])$('near-'+k).setAttribute('href',k+(stage.classList.contains('ink')?'-near-ink.webp':'-near.webp'))};tone();
+tog('labels','bare');tog('color','ink');
+$('openit').onclick=play;$('home').onclick=shut;
+$('svg').onclick=()=>{if(stage.classList.contains('shut')&&!$('openit').disabled)play()};
+addEventListener('keydown',e=>{if(e.key==='Escape')cur?close():$('case').hidden||$('leave').click()});
+let drag=null,moved=false;
+$('svg').onpointerdown=e=>{moved=false;if(z>1.01&&!moving)drag=[e.clientX,e.clientY,cx,cy]};
+addEventListener('pointermove',e=>{if(!drag)return;const k=1/view.getScreenCTM().a,dx=(e.clientX-drag[0])*k,dy=(e.clientY-drag[1])*k;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){cx=drag[2]-dx;cy=drag[3]-dy;place()}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
+// The case. look = what the drawing shows while asking, then = after the right answer
+const C=[
+{k:'The case',h:'Where does it stop?',t:'This cell normally releases a protein into its surroundings. Today it’s still making the protein, but very little reaches the outside. Follow the protein to find the last step that worked.|Use what you explored to diagnose what’s happening inside the cell.',go:'Start the case',look:'whole'},
+{k:'Question 1',h:'Where would you look first for a protein that’s about to leave the cell?',look:'whole',then:'er',a:[
+ ['The mitochondrion','It makes ATP, which powers the work. Look for a part that builds and folds proteins.'],
+ ['The rough ER','Yes. Ribosomes on the rough ER build it, and the ER folds it. The protein is here, so production is working.',1],
+ ['The lysosome','It breaks things down. This protein is meant to leave whole, so look where proteins are built.']]},
+{k:'Question 2',h:'Which clue would show that the protein has left the Golgi?',look:'golgi',then:'left',a:[
+ ['A ribosome is making the protein.','Ribosomes come before the Golgi. Look for a clue that the protein traveled past it.'],
+ ['The protein is inside the Golgi.','That shows it arrived. What would show that it moved on?'],
+ ['A vesicle carrying it has moved away.','Yes. The protein is in a vesicle, and the vesicle is on its way.',1]]},
+{k:'Watch',h:'Follow the vesicle',t:'The purple dots are the protein. The clear bubble around them is the vesicle.',look:'start',watch:'The vesicle reached the cell membrane and stopped there, still full.'},
+{k:'Question 3',h:'Which step would you check first?',t:'The vesicle reached the cell membrane. Normally it joins with the membrane and releases the protein outside.',look:'dock',then:'dock',a:[
+ ['Making the protein','You found the protein inside a vesicle, so the cell made it. Look at the last thing you saw.'],
+ ['Moving the vesicle to the surface','The vesicle got there. What has to happen next for the protein to get out?'],
+ ['Joining with the cell membrane','Yes. That’s the first step you haven’t seen work.',1]]},
+{k:'Question 4',h:'Which clue best supports your choice?',look:'dock',then:'dock',a:[
+ ['The cell is still making the protein.','That’s true, but it only tells you the first step works.'],
+ ['Less protein appeared outside the cell.','That’s how the case began. Several problems could cause it. Which clue narrows it down?'],
+ ['The vesicle reached the membrane and stayed full.','Yes. It puts the problem after the trip and before the release.',1]]},
+{k:'Findings',h:'Check membrane fusion first.',t:'Fusion is when the vesicle joins with the cell membrane. The protein passed through the rough ER and the Golgi, then reached the membrane in a vesicle. It was never released.|That tells you where to look next. It doesn’t tell you why fusion failed, and that would take more evidence.',go:'Finish the case',look:'route'},
+{k:'Case complete',h:'You found where it stops.',t:'You followed the protein from the rough ER to the cell membrane and ruled out the steps that worked. That left membrane fusion as the first step to check.',done:1,look:'route'}];
+// Views: [x, y, zoom, highlighted part, caption]
+const V={whole:[627,627,1,'','A human cell'],er:[600,640,1.9,'er','The protein, shown as purple dots, inside the rough ER'],golgi:[835,858,2,'golgi','The protein inside the Golgi'],left:[885,965,2.3,'','A vesicle carrying the protein away from the Golgi'],start:[905,1050,3.3,'','The vesicle, on its way to the cell membrane'],dock:[905,1050,3.3,'','The vesicle at the cell membrane, still full'],route:[800,850,1.55,'','The protein’s route']};
+const DOTS={er:[[682,579],[484,757],[561,687],[504,671],[654,696],[635,608],[544,752],[736,566],[417,780],[795,540],[581,623]],golgi:[[682,748],[800,783],[920,757],[730,825],[860,833],[1000,778],[660,861],[800,883],[940,862],[720,918],[860,930],[712,973],[840,974]]};
+const HOME=[874,1080],WAY='M874 1080C905 1084 945 1070 985 1049',TRIP='M682 579C725 575 740 610 785 655C830 700 850 740 860 800C868 860 866 960 874 1080C905 1084 945 1070 985 1049';
+const CT={vesicle:3200,route:3000};
+let at=0;
+const big=()=>{const b=$('svg').getBoundingClientRect();return Math.max(1,.42/Math.min(b.width/1294,b.height/1254))};
+const dots=(l,r)=>{for(const[x,y]of l)el('circle',{class:'pro',cx:x,cy:y,r},$('clue'))};
+const ves=([x,y])=>{const g=$('ves')||(()=>{el('circle',{cx:HOME[0]+1,cy:HOME[1]+3,r:27,fill:'url(#patch)'},$('clue'));const g=el('g',{id:'ves'},$('clue'));el('circle',{r:17.5,fill:'#f1ecfa'},g);const i=el('g',{'clip-path':'url(#bubble)'},g);el('image',{href:'cell-ink.webp',x:-HOME[0],y:-HOME[1],width:1254,height:1254},i);for(const[a,b]of[[-6,-6],[5,-8],[8,3],[-1,1],[-8,6],[2,9]])el('circle',{class:'pro',cx:a,cy:b,r:2.7},g);return g})();g.setAttribute('transform',`translate(${x} ${y})`)};
+const anim=(ms,draw,done)=>{const me=++go3,t0=performance.now();if(still.matches){draw(1);return done()}const f=t=>{if(me!==go3)return;const k=Math.min(1,Math.max(0,t-t0)/ms);draw(k);k<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)};
+const onPath=d=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);const L=p.getTotalLength();return k=>{const q=p.getPointAtLength(L*k);return[q.x,q.y]}};
+const route=()=>{$('clue').innerHTML='';const w=onPath(TRIP),n=46,c=[];for(let i=0;i<=n;i++){const[x,y]=w(i/n);c.push(el('circle',{class:'trail',cx:x,cy:y,r:5.5,opacity:0},$('clue')))}
+ const s=[[0,682,579,'1','Rough ER',0,-26],[.44,861,815,'2','Golgi',0,-26],[1,985,1049,'3','Stops here',76,7]].map(([k,x,y,m,l,a,b])=>{const g=el('g',{class:'stop',transform:`translate(${x} ${y}) scale(${big()})`,opacity:0},$('clue'));el('circle',{r:16},g);el('text',{y:6},g).textContent=m;el('text',{class:'tag',x:a,y:b},g).textContent=l;return[k,g]});
+ anim(CT.route,k=>{const e=ease(k);c.forEach((o,i)=>o.setAttribute('opacity',i/n<=e?1:0));for(const[q,g]of s)g.setAttribute('opacity',e>=q-.005?1:0)},()=>{})};
+const look=n=>{const v=V[n];go3++;$('clue').innerHTML='';stage.classList.toggle('nonames',n!=='whole');stage.classList.toggle('in2',!!v[3]);if(v[3])light(v[3]);fly(v[0],v[1],v[2]);$('fig').textContent=v[4];
+ if(DOTS[n])dots(DOTS[n],(n==='er'?7:5.5)*Math.min(1.5,big()));if(n==='left'||n==='start')ves(HOME);if(n==='dock')ves([985,1049]);if(n==='route')route()};
+const top=()=>{$('right').scrollTop=0;if(innerWidth<=820)scrollTo({top:0})};
+const show=i=>{at=i;const s=C[i];$('kick').textContent=s.k;$('ask').textContent=s.h;$('lead').innerHTML='';(s.t||'').split('|').forEach((t,j)=>{if(j)$('lead').append(document.createElement('br'),document.createElement('br'));$('lead').append(t)});
+ $('say').textContent='';$('say').className='';$('answers').innerHTML='';$('again').hidden=true;$('on').hidden=true;$('leave').hidden=$('redo').hidden=false;if(s.done)$('leave').hidden=true;else{$('redo').hidden=true;look(s.look)}$('kick').classList.toggle('done',!!s.done);
+ if(s.a)for(const[t,f,ok]of s.a.map(a=>[Math.random(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])){const b=document.createElement('button');b.innerHTML='<i aria-hidden="true"></i>';b.append(t);$('answers').append(b);b.onclick=()=>{if(b.className==='yes')return;$('say').textContent=f;$('say').className=ok?'good':'';b.className=ok?'yes':'no';b.firstChild.textContent=ok?'✓':'×';
+  if(ok){for(const o of $('answers').children)if(o!==b)o.disabled=true;$('on').textContent='Next';$('on').hidden=false;look(s.then)}$('say').scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})}}
+ else if(s.watch){$('on').textContent='Follow the vesicle';$('on').hidden=false}
+ else if(s.go){$('on').textContent=s.go;$('on').hidden=false}
+ else{$('on').textContent='Explore the cell';$('again').textContent='See the route again';$('on').hidden=$('again').hidden=false}
+ top();$('ask').focus({preventScroll:true})};
+const trip=()=>{const w=onPath(WAY);look('start');$('say').textContent='';$('say').className='plainly';$('on').textContent='Follow the vesicle';$('on').disabled=true;$('again').hidden=true;
+ anim(CT.vesicle,k=>{const e=ease(Math.min(1,k/.86)),r=k>.86?(k-.86)/.14:0;ves(w(e-.035*Math.sin(r*Math.PI)*(1-r)))},arrive)};
+const arrive=()=>{$('on').disabled=false;look('dock');$('say').className='plainly';$('say').textContent=C[at].watch;$('on').textContent='Next';$('again').textContent='Replay';$('again').hidden=false};
+$('redo').onclick=()=>show(0);
+$('on').onclick=()=>{if(C[at].done)return $('leave').click();if(C[at].watch){if($('on').textContent!=='Next')return trip()}show(at+1)};
+$('again').onclick=()=>C[at].watch?(trip(),$('ask').focus({preventScroll:true})):look('route');
+$('take').onclick=()=>{if(!S)return;L=null;cur=null;$('all').hidden=$('one').hidden=true;$('case').hidden=false;$('book').classList.add('incase');stage.classList.add('case');$('labels').hidden=true;show(at===C.length-1?0:at)};
+$('leave').onclick=()=>{go3++;$('on').disabled=false;$('clue').innerHTML='';$('case').hidden=true;$('book').classList.remove('incase');stage.classList.remove('case','nonames','in2');$('labels').hidden=false;fly(627,627,1);$('fig').textContent='A human cell';$('all').hidden=false;top();$('all').querySelector('h2').focus({preventScroll:true})};
+$('hits').onclick=e=>{const h=e.target.dataset.p;if(!h||moved||shown>.5)return;const q=pt(e);let x=q.x,y=q.y;if(h!=='membrane'){const b=e.target.getBBox();x=b.x+b.width/2;y=b.y+b.height/2}open(h,x,y)};
+$('hits').onpointerover=$('hits').onpointerout=e=>{const h=e.target.dataset.p;if(h)document.querySelectorAll(`.hit[data-p="${h}"]`).forEach(n=>n.classList.toggle('hot',e.type==='pointerover'))};
+// Find the tallest screen of words at this width, so the buttons can sit just below it on every screen
+const zone=()=>{if(innerWidth<=820)return $('book').style.removeProperty('--zone');const m=document.createElement('div');m.setAttribute('aria-hidden','true');m.className='body';m.style.cssText='position:absolute;visibility:hidden;width:'+($('right').clientWidth-6)+'px';$('right').append(m);let h=0;const fit=x=>{m.innerHTML=x;h=Math.max(h,m.getBoundingClientRect().height)},memo=$('memo').outerHTML.replace(/ id="trick"/,' class="t"');
+ for(const p of P)fit(`<p class="kick">x</p><h2>${p.n}</h2><p class="text">${p.t}</p>`+memo),m.querySelector('.t').textContent=p.m,h=Math.max(h,m.getBoundingClientRect().height);
+ for(const c of C)for(const f of c.a?c.a.map(a=>a[1]):[c.watch||''])fit(`<p class="kick">x</p><h2>${c.h}</h2>`+(c.t?`<p class="text">${c.t.replace('|','<br><br>')}</p>`:'')+(c.a?`<div id="answers">${c.a.map(a=>`<button><i></i>${a[0]}</button>`).join('')}</div>`:'')+(f?`<p id="say" class="${c.a?'':'plainly'}">${f}</p>`:''));
+ m.remove();$('book').style.setProperty('--zone',Math.ceil(h)+'px')};
+const ro=new ResizeObserver(()=>{names();zone()});ro.observe(stage);document.fonts&&document.fonts.ready.then(zone);
+fetch('closeups.json').then(r=>r.json()).then(u=>{U=u;for(const n of[...Object.keys(u),'er-near','membrane-near'])new Image().src=n+'.webp';if(cur&&!$('one').hidden)open(cur)}).catch(()=>{});
+fetch('shapes.json').then(r=>r.json()).then(s=>{S=s;clear(0);$('disc').setAttribute('d',s.cell[0]);
+ for(const id of['cytoplasm','membrane','er','nucleus','golgi','mitochondrion','lysosome','ribosome']){for(const d of s[id]){
+  el('path',{d,class:'wash','data-p':id,'fill-rule':'evenodd',style:`fill:var(--${id})`},$('washes'));el('path',{d,class:'hit','data-p':id,'fill-rule':'evenodd'},$('hits'))}}
+ for(const[id,d]of s.extra){el('path',{d,class:'wash','data-p':id,'fill-rule':'evenodd',style:`fill:${X[id]}`},$('washes'));}
+ for(const d of s.vesicle)el('path',{d,class:'wash',style:'fill:#d9cdf0'},$('washes'))}).catch(()=>{$('text').textContent='The drawing’s clickable areas didn’t load. Reload the page.'});
+}
+</script></body></html>
